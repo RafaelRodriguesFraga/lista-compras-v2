@@ -1,10 +1,10 @@
 {
   "expo": {
-    "name": "lista-compras-v2",
+    "name": "ListaCompras",
     "slug": "lista-compras-v2",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/lista_compras_icon.png",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "scheme": "lista-compras",
@@ -13,7 +13,7 @@
       "resizeMode": "contain",
       "backgroundColor": "#ffffff"
     },
-    
+
     "ios": {
       "supportsTablet": true,
       "googleServicesFile": "./GoogleService-Info.plist",
@@ -21,21 +21,18 @@
     },
     "android": {
       "googleServicesFile": "./google-services.json",
-      "softwareKeyboardLayoutMode": "pan",
+      "softwareKeyboardLayoutMode": "resize",
       "package": "com.listacompras",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "edgeToEdgeEnabled": true,
+      "edgeToEdgeEnabled": false,
       "predictiveBackGestureEnabled": false
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "plugins": [
-      "@react-native-firebase/app",
-      "expo-router"
-    ]
+    "plugins": ["@react-native-firebase/app", "expo-router"]
   }
 }
