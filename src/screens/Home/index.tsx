@@ -8,7 +8,7 @@ import { Colors } from "../../shared/colors";
 import Label from "../../components/Label";
 import InputText from "../../components/InputText";
 import { showToast } from "../../shared/functions";
-import firestore, { addDoc, collection, FieldValue, getFirestore, serverTimestamp } from "@react-native-firebase/firestore";
+import { addDoc, collection, getFirestore, serverTimestamp } from "@react-native-firebase/firestore";
 import Modal from "../../components/Modal";
 import Button from "../../components/Button";
 import { getApp } from "@react-native-firebase/app";
@@ -82,7 +82,7 @@ const HomeScreen = () => {
         <Label text="Nome" />
         <InputText 
             placeholder="Ex: Limpeza, Laticínios, etc." 
-            placeholderTextColor={Colors.grey1} 
+            placeholderTextColor={Colors.grey3}
             value={categoryName} 
             onChangeText={setCategoryName} iconName="tag-outline" />
 
