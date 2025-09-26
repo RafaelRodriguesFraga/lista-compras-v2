@@ -97,6 +97,7 @@ export const InputPrice = styled.TextInput`
   width: 100%;
   margin-top: 15px;
   height: 40px;
+  
 `;
 
 export const ActionButtonsContainer = styled.View`
