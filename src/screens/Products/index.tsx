@@ -19,7 +19,6 @@ import ProductActionCard from "../../components/ProductActionCard";
 const app = getApp();
 const db = getFirestore(app);
 
-// Tipos para nossos dados
 interface Product {
   id: string;
   shortName: string;
@@ -42,20 +41,33 @@ const ProductsScreen = () => {
 
   // Busca produtos e categorias do Firestore em tempo real
   useEffect(() => {
-    const productsQuery = query(collection(db, "products"), orderBy("shortName", "asc"));
-    const categoriesQuery = query(collection(db, "categories"), orderBy("name", "asc"));
+    const productsQuery = query(
+      collection(db, "products"),
+      orderBy("shortName", "asc")
+    );
+    const categoriesQuery = query(
+      collection(db, "categories"),
+      orderBy("name", "asc")
+    );
 
     const unsubProducts = onSnapshot(productsQuery, (snapshot) => {
-      const data = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })) as Product[];
+      const data = snapshot.docs.map(
+        (doc: FirebaseFirestoreTypes.DocumentSnapshot) => ({
+          id: doc.id,
+          ...doc.data(),
+        })
+      ) as Product[];
       setProducts(data);
       setLoading(false);
     });
 
     const unsubCategories = onSnapshot(categoriesQuery, (snapshot) => {
-      const data = snapshot.docs.map((doc: FirebaseFirestoreTypes.QueryDocumentSnapshot) => ({
-        id: doc.id,
-        ...doc.data(),
-      })) as Category[];
+      const data = snapshot.docs.map(
+        (doc: FirebaseFirestoreTypes.QueryDocumentSnapshot) => ({
+          id: doc.id,
+          ...doc.data(),
+        })
+      ) as Category[];
       setCategories([{ id: "all", name: "Todos" }, ...data]);
     });
 
@@ -67,8 +79,12 @@ const ProductsScreen = () => {
 
   const filteredProducts = useMemo(() => {
     return products.filter((product) => {
-      const matchesCategory = selectedCategory === "Todos" || product.categoryName === selectedCategory;
-      const matchesSearch = product.shortName.toLowerCase().includes(searchText.toLowerCase());
+      const matchesCategory =
+        selectedCategory === "Todos" ||
+        product.categoryName === selectedCategory;
+      const matchesSearch = product.shortName
+        .toLowerCase()
+        .includes(searchText.toLowerCase());
       return matchesCategory && matchesSearch;
     });
   }, [products, selectedCategory, searchText]);
@@ -76,7 +92,7 @@ const ProductsScreen = () => {
   return (
     <S.ScreenContainer>
       <S.SearchContainer>
-        <Icon name="magnify" size={25} color={Colors.grey4} />
+        <S.SearchIcon name="magnify" size={25} color={Colors.grey4} />
         <S.SearchInput
           placeholder="Pesquisar"
           placeholderTextColor={Colors.grey3}
@@ -89,8 +105,13 @@ const ProductsScreen = () => {
         <FlatList
           data={categories}
           renderItem={({ item }) => (
-            <S.CategoryButton isActive={item.name === selectedCategory} onPress={() => setSelectedCategory(item.name)}>
-              <S.CategoryText isActive={item.name === selectedCategory}>{item.name}</S.CategoryText>
+            <S.CategoryButton
+              isActive={item.name === selectedCategory}
+              onPress={() => setSelectedCategory(item.name)}
+            >
+              <S.CategoryText isActive={item.name === selectedCategory}>
+                {item.name}
+              </S.CategoryText>
             </S.CategoryButton>
           )}
           keyExtractor={(item) => item.id}
@@ -100,11 +121,17 @@ const ProductsScreen = () => {
       </S.CategoryListContainer>
 
       {loading ? (
-        <ActivityIndicator style={{ flex: 1 }} size="large" color={Colors.green1} />
+        <ActivityIndicator
+          style={{ flex: 1 }}
+          size="large"
+          color={Colors.green1}
+        />
       ) : (
         <S.ProductList
           data={filteredProducts}
-          renderItem={({ item }) => <ProductActionCard product={item} />}
+          renderItem={({ item }: { item: Product }) => (
+            <ProductActionCard product={item} />
+          )}
           keyExtractor={(item) => item.id}
           numColumns={2}
           columnWrapperStyle={{ justifyContent: "space-between" }}

@@ -1,28 +1,32 @@
 import styled from "styled-components/native";
 import { Colors } from "../../shared/colors";
-import { MaterialCommunityIcons as Icon } from "@expo/vector-icons";
+import Icon from "@expo/vector-icons/MaterialCommunityIcons";
 
 export const ScreenContainer = styled.View`
   flex: 1;
   background-color: #f5f5f5;
 `;
 
-// --- BUSCA E FILTRO COM O ESTILO ANTIGO ---
 export const SearchContainer = styled.View`
   flex-direction: row;
   height: 50px;
   border-radius: 10px;
   background-color: ${Colors.grey2};
   align-items: center;
-  margin: 16px 20px 10px 20px;
-  padding-left: 20px;
+  margin-left: 20px;
+  margin-right: 20px;
+`;
+
+export const SearchIcon = styled(Icon)`
+  font-size: 25px;
+  color: ${Colors.grey4};
+  margin-left: 20px;
 `;
 
 export const SearchInput = styled.TextInput`
   flex: 1;
   font-size: 18px;
   color: ${Colors.black};
-  margin-left: 10px;
 `;
 
 export const CategoryListContainer = styled.View`
