@@ -6,6 +6,8 @@ import { ThemeProvider } from "styled-components";
 import { darkTheme, lightTheme } from "../src/shared/theme";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ActiveListProvider } from "../src/contexts/ActiveListContext";
+import * as NavigationBar from "expo-navigation-bar";
+import { StatusBar } from "expo-status-bar";
 
 const RootLayout = () => {
   const { loading } = useAuthRedirect();
@@ -26,7 +28,10 @@ const RootLayout = () => {
             <Stack.Screen name="(tabs)" />
             <Stack.Screen
               name="add-product"
-              options={{ headerShown: true, header: () => <Header headerText="Adicionar Produto" /> }}
+              options={{
+                headerShown: true,
+                header: () => <Header headerText="Adicionar Produto" />,
+              }}
             />
           </Stack>
         </ThemeProvider>
