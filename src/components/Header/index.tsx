@@ -16,13 +16,6 @@ const Header = ({ headerText, isHomeHeader }: HeaderProps) => {
     router.back();
   };
 
-  const handleLogout = async () => {
-    const auth = getAuth();
-
-    await signOut(auth);
-  };
-
-
 
  return (
    <SafeAreaView>
