@@ -1,7 +1,10 @@
 // src/screens/Login/index.tsx
 import React, { useEffect, useState } from "react";
 import { ActivityIndicator, Alert, Platform, ToastAndroid } from "react-native";
-import { getAuth, signInWithEmailAndPassword } from "@react-native-firebase/auth";
+import {
+  getAuth,
+  signInWithEmailAndPassword,
+} from "@react-native-firebase/auth";
 
 import * as S from "./styles";
 import { Colors } from "../../shared/colors";
@@ -20,8 +23,8 @@ const LoginScreen = () => {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const handleRegister = () => router.replace("/register");
-  const handleForgotPassword = () => router.replace("/forgot-password");
+  const handleRegister = () => router.push("/register");
+  const handleForgotPassword = () => router.push("/forgot-password");
 
   const handleAuthentication = async () => {
     if (!email || !password) {
@@ -36,6 +39,11 @@ const LoginScreen = () => {
         case "auth/invalid-email":
           showToast("O formato do email é inválido", ToastAndroid.SHORT);
           break;
+
+        case "auth/invalid-credential":
+          showToast("Usuário não encontrado", ToastAndroid.SHORT);
+          break;
+
         case "auth/user-not-found":
         case "auth/wrong-password":
           showToast("Email ou senha inválidos", ToastAndroid.SHORT);
@@ -49,14 +57,14 @@ const LoginScreen = () => {
   return (
     <S.Container>
       <S.Content>
-        <S.Logo source={""} />
+        {/* <S.Logo source={""} /> */}
 
         <S.InputContainer>
           <Label text="Email" />
           <InputText
             iconName="email-outline"
             iconSize={23}
-            iconColor={Colors.grey4} // 3. Usando Colors diretamente
+            iconColor={Colors.grey4}
             placeholder="seuemail@exemplo.com"
             placeholderTextColor={Colors.grey3}
             autoCapitalize="none"
@@ -72,8 +80,8 @@ const LoginScreen = () => {
           <InputText
             iconName="lock-outline"
             iconSize={23}
-            iconColor={Colors.grey4} // 3. Usando Colors diretamente
-            placeholder="••••••••"
+            iconColor={Colors.grey1}
+            placeholder="Digite sua senha"
             placeholderTextColor={Colors.grey3}
             autoCapitalize="none"
             value={password}
@@ -83,13 +91,27 @@ const LoginScreen = () => {
         </S.InputContainer>
 
         <S.ForgotPasswordButton onPress={handleForgotPassword}>
-          <S.ForgotPasswordButtonText>Esqueceu a senha?</S.ForgotPasswordButtonText>
+          <S.ForgotPasswordButtonText>
+            Esqueceu a senha?
+          </S.ForgotPasswordButtonText>
         </S.ForgotPasswordButton>
 
-        <Button buttonText={loading ? <ActivityIndicator size="small" color={Colors.white} /> : "Entrar"} activeOpacity={0.7} onPress={handleAuthentication} />
+        <Button
+          buttonText={
+            loading ? (
+              <ActivityIndicator size="small" color={Colors.white} />
+            ) : (
+              "Entrar"
+            )
+          }
+          activeOpacity={0.7}
+          onPress={handleAuthentication}
+        />
 
         <S.RegisterButton onPress={handleRegister} activeOpacity={0.7}>
-          <S.RegisterButtonText>Ainda não possui uma conta?</S.RegisterButtonText>
+          <S.RegisterButtonText>
+            Ainda não possui uma conta?
+          </S.RegisterButtonText>
           <S.RegisterButtonTextBold>Registre-se</S.RegisterButtonTextBold>
         </S.RegisterButton>
       </S.Content>
