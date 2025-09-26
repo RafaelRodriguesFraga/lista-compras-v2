@@ -54,13 +54,22 @@ const AddProductScreen = () => {
   const fecthCategories = () => {
     const categoriesCollectionRef = collection(db, "categories");
 
-    const orderedCategories = query(categoriesCollectionRef, orderBy("name", "asc"));
+    const orderedCategories = query(
+      categoriesCollectionRef,
+      orderBy("name", "asc")
+    );
 
     const unsubscribe = onSnapshot(orderedCategories, (querySnapshot) => {
-      const data = querySnapshot.docs.map((doc: FirebaseFirestoreTypes.QueryDocumentSnapshot) => ({
-        id: doc.id,
-        ...doc.data(),
-      })) as CategoryProps[];
+      if (!querySnapshot) {
+        return;
+      }
+
+      const data = querySnapshot.docs.map(
+        (doc: FirebaseFirestoreTypes.QueryDocumentSnapshot) => ({
+          id: doc.id,
+          ...doc.data(),
+        })
+      ) as CategoryProps[];
       setCategories(data);
     });
     return () => unsubscribe();
@@ -80,19 +89,25 @@ const AddProductScreen = () => {
     setIsFetchingProduct(true);
     setProductFullName("");
     try {
-      const response = await axios.get(`https://api.cosmos.bluesoft.com.br/gtins/${gtin}`, {
-        headers: {
-          "X-Cosmos-Token": "vOxGEdsX0KGp5WJDmLwxgw",
-          "Content-Type": "application/json",
-        },
-      });
+      const response = await axios.get(
+        `https://api.cosmos.bluesoft.com.br/gtins/${gtin}`,
+        {
+          headers: {
+            "X-Cosmos-Token": "vOxGEdsX0KGp5WJDmLwxgw",
+            "Content-Type": "application/json",
+          },
+        }
+      );
 
       const data = await response.data;
       console.log(data);
       setProductFullName(data.description);
       setImageUrl(data.thumbnail);
 
-      const productNameSuggestion = data.description.split(" ").slice(0, 3).join(" ");
+      const productNameSuggestion = data.description
+        .split(" ")
+        .slice(0, 3)
+        .join(" ");
 
       const formattedSuggestion = toTitleCase(productNameSuggestion);
 
@@ -101,7 +116,10 @@ const AddProductScreen = () => {
       setProductFullName(gtin);
 
       if (axios.isAxiosError(error) && error.response?.status === 404) {
-        showToast("Produto não encontrado na base de dados.", ToastAndroid.SHORT);
+        showToast(
+          "Produto não encontrado na base de dados.",
+          ToastAndroid.SHORT
+        );
       } else {
         showToast("Erro ao buscar dados do produto.", ToastAndroid.SHORT);
         console.error(error);
@@ -131,7 +149,7 @@ const AddProductScreen = () => {
         categoryName,
         imageUrl:
           imageUrl ||
-          "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/No_image_available.svg/1024px-No_image_available.svg.png",
+          "https://thumbs.dreamstime.com/b/no-image-vector-symbol-missing-available-icon-gallery-moment-placeholder-246411909.jpg",
         createdAt: serverTimestamp(),
       });
 
@@ -156,8 +174,15 @@ const AddProductScreen = () => {
 
   return (
     <>
-      <Modal visible={isScannerVisible} animationType="slide" onRequestClose={() => setScannerVisible(false)}>
-        <BarcodeScanner onClose={() => setScannerVisible(false)} onScanSuccess={handleScanSuccess} />
+      <Modal
+        visible={isScannerVisible}
+        animationType="slide"
+        onRequestClose={() => setScannerVisible(false)}
+      >
+        <BarcodeScanner
+          onClose={() => setScannerVisible(false)}
+          onScanSuccess={handleScanSuccess}
+        />
       </Modal>
 
       <S.ScreenContainer>
@@ -173,17 +198,33 @@ const AddProductScreen = () => {
 
         <S.FormSection>
           <Label text="Nome do produto" />
-          <InputText placeholder="Nome do produto" value={productFullName} onChangeText={setProductFullName} readOnly />
+          <InputText
+            placeholder="Nome do produto"
+            placeholderTextColor={Colors.grey3}
+            keyboardType="default"
+            value={productFullName}
+            onChangeText={setProductFullName}
+            readOnly
+          />
         </S.FormSection>
 
         <S.FormSection>
           <Label text="Nome Resumido (sugestão)" />
-          <InputText placeholder="Ex: Coca-Cola (lata)" value={productShortName} onChangeText={setProductShortName} />
+          <InputText
+            placeholder="Ex: Coca-Cola (lata)"
+            placeholderTextColor={Colors.grey3}
+            value={productShortName}
+            onChangeText={setProductShortName}
+          />
         </S.FormSection>
 
         <S.FormSection>
           <Label text="Categoria" />
-          <Select options={categoryOptions} value={categoryId} onValueChange={setCategoryId} />
+          <Select
+            options={categoryOptions}
+            value={categoryId}
+            onValueChange={setCategoryId}
+          />
         </S.FormSection>
 
         {isFetchingProduct ? (
@@ -197,7 +238,13 @@ const AddProductScreen = () => {
         ) : null}
 
         <Button
-          buttonText={loading ? <ActivityIndicator size="small" color={Colors.white} /> : "Cadastrar"}
+          buttonText={
+            loading ? (
+              <ActivityIndicator size="small" color={Colors.white} />
+            ) : (
+              "Cadastrar"
+            )
+          }
           onPress={handleSubmit}
         />
       </S.ScreenContainer>
