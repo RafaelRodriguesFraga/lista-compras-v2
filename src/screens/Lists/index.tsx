@@ -1,5 +1,11 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { FlatList, ActivityIndicator, Alert, View, ToastAndroid } from "react-native";
+import {
+  FlatList,
+  ActivityIndicator,
+  Alert,
+  View,
+  ToastAndroid,
+} from "react-native";
 import { useRouter } from "expo-router";
 import { MaterialCommunityIcons as Icon } from "@expo/vector-icons";
 import { getApp } from "@react-native-firebase/app";
@@ -51,13 +57,18 @@ const ListsScreen = () => {
     const user = auth().currentUser;
     if (!user) return;
 
-    const listsQuery = query(collection(db, "lists"), where("userId", "==", user.uid));
+    const listsQuery = query(
+      collection(db, "lists"),
+      where("userId", "==", user.uid)
+    );
 
     const unsubscribe = onSnapshot(listsQuery, (snapshot) => {
-      const data = snapshot.docs.map((doc: FirebaseFirestoreTypes.QueryDocumentSnapshot) => ({
-        id: doc.id,
-        ...doc.data(),
-      })) as ShoppingList[];
+      const data = snapshot.docs.map(
+        (doc: FirebaseFirestoreTypes.QueryDocumentSnapshot) => ({
+          id: doc.id,
+          ...doc.data(),
+        })
+      ) as ShoppingList[];
       setShoppingLists(data);
       setLoading(false);
     });
@@ -93,30 +104,36 @@ const ListsScreen = () => {
   };
 
   const handleDeleteList = (list: ShoppingList) => {
-    Alert.alert("Excluir Lista", `Tem certeza que deseja excluir a lista "${list.name}"?`, [
-      { text: "Cancelar", style: "cancel" },
-      {
-        text: "Excluir",
-        style: "destructive",
-        onPress: async () => {
-          try {
-            await deleteDoc(doc(db, "lists", list.id));
-            if (activeListId === list.id) {
-              setActiveListId(null); // Se a lista ativa for excluída, limpa o ID
+    Alert.alert(
+      "Excluir Lista",
+      `Tem certeza que deseja excluir a lista "${list.name}"?`,
+      [
+        { text: "Cancelar", style: "cancel" },
+        {
+          text: "Excluir",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              await deleteDoc(doc(db, "lists", list.id));
+              if (activeListId === list.id) {
+                setActiveListId(null); // Se a lista ativa for excluída, limpa o ID
+              }
+              showToast("Lista excluída com sucesso.", ToastAndroid.SHORT);
+            } catch (error) {
+              console.error(error);
+              showToast("Erro ao excluir a lista.", ToastAndroid.SHORT);
             }
-            showToast("Lista excluída com sucesso.", ToastAndroid.SHORT);
-          } catch (error) {
-            console.error(error);
-            showToast("Erro ao excluir a lista.", ToastAndroid.SHORT);
-          }
+          },
         },
-      },
-    ]);
+      ]
+    );
   };
 
   const filteredLists = useMemo(() => {
     if (!searchText) return shoppingLists;
-    return shoppingLists.filter((list) => list.name.toLowerCase().includes(searchText.toLowerCase()));
+    return shoppingLists.filter((list) =>
+      list.name.toLowerCase().includes(searchText.toLowerCase())
+    );
   }, [shoppingLists, searchText]);
 
   const renderListItem = ({ item }: { item: ShoppingList }) => {
@@ -144,12 +161,22 @@ const ListsScreen = () => {
 
   return (
     <S.ScreenContainer>
-      <Modal visible={modalVisible} showModal={setModalVisible} headerTitle="Criar Nova Lista">
+      <Modal
+        visible={modalVisible}
+        showModal={setModalVisible}
+        headerTitle="Criar Nova Lista"
+      >
         <View>
-          <InputText placeholder="Ex: Compras da Semana" value={newListName} onChangeText={setNewListName} />
+          <InputText
+            placeholder="Ex: Compras da Semana"
+            value={newListName}
+            onChangeText={setNewListName}
+          />
           <View style={{ height: 20 }} />
           <Button
-            buttonText={isSaving ? <ActivityIndicator color={Colors.white} /> : "Salvar"}
+            buttonText={
+              isSaving ? <ActivityIndicator color={Colors.white} /> : "Salvar"
+            }
             onPress={handleAddList}
           />
         </View>
@@ -166,7 +193,11 @@ const ListsScreen = () => {
       </S.SearchContainer>
 
       {loading ? (
-        <ActivityIndicator style={{ flex: 1 }} size="large" color={Colors.green1} />
+        <ActivityIndicator
+          style={{ flex: 1 }}
+          size="large"
+          color={Colors.green1}
+        />
       ) : (
         <FlatList
           data={filteredLists}
@@ -175,9 +206,14 @@ const ListsScreen = () => {
           contentContainerStyle={{ paddingBottom: 100, marginTop: 16 }}
           ListEmptyComponent={
             <S.EmptyListContainer>
-              <Icon name="format-list-bulleted-square" size={60} color={Colors.grey2} />
+              <Icon
+                name="format-list-bulleted-square"
+                size={60}
+                color={Colors.grey2}
+              />
               <S.EmptyListText>
-                Nenhuma lista encontrada. Crie sua primeira lista de compras no botão '+'!
+                Nenhuma lista encontrada. Crie sua primeira lista de compras no
+                botão '+'!
               </S.EmptyListText>
             </S.EmptyListContainer>
           }
