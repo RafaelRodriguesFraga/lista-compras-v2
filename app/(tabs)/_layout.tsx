@@ -8,7 +8,9 @@ export default function AppLayout() {
       tabBar={(props) => <TabBar {...props} />}
       screenOptions={{
         headerShown: true, // Vamos esconder o header padrão por enquanto
-        header: (props) => <Header headerText={props.options.title as string} />,
+        header: (props) => (
+          <Header headerText={props.options.title as string} />
+        ),
       }}
     >
       <Tabs.Screen
@@ -25,7 +27,7 @@ export default function AppLayout() {
           title: "Suas Listas",
         }}
       />
-      
+
       <Tabs.Screen
         name="products"
         options={{
@@ -41,12 +43,18 @@ export default function AppLayout() {
       />
 
       <Tabs.Screen
+        name="reports"
+        options={{
+          title: "Reports",
+        }}
+      />
+
+      <Tabs.Screen
         name="settings"
         options={{
           title: "Configurações",
         }}
       />
-
     </Tabs>
   );
 }
