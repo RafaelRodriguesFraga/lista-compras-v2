@@ -45,7 +45,7 @@ export default function AppLayout() {
       <Tabs.Screen
         name="reports"
         options={{
-          title: "Reports",
+          title: "Relatório",
         }}
       />
 
