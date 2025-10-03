@@ -8,10 +8,13 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ActiveListProvider } from "../src/contexts/ActiveListContext";
 import * as NavigationBar from "expo-navigation-bar";
 import { StatusBar } from "expo-status-bar";
+import OfflineBanner from "../src/components/OfflineBanner";
+import { useIsConnected } from "../src/hooks/useIsConnected";
 
 const RootLayout = () => {
   const { loading } = useAuthRedirect();
   const [isDarkMode, setIsDarkMode] = useState(false);
+  const isConnected = useIsConnected();
 
   useEffect(() => {
     if (!loading) {
@@ -36,7 +39,7 @@ const RootLayout = () => {
           </Stack>
         </ThemeProvider>
       </SafeAreaProvider>
-      +
+      {!isConnected && <OfflineBanner />}
     </ActiveListProvider>
   );
 };
