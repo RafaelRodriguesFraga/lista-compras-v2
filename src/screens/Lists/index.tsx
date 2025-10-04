@@ -30,6 +30,7 @@ import Modal from "../../components/Modal";
 import Button from "../../components/Button";
 import { showToast } from "../../shared/functions";
 import { useActiveList } from "../../contexts/ActiveListContext";
+import Label from "../../components/Label";
 
 const app = getApp();
 const db = getFirestore(app);
@@ -51,6 +52,7 @@ const ListsScreen = () => {
   const [modalVisible, setModalVisible] = useState(false);
   const [newListName, setNewListName] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+  const [newListBudget, setNewListBudget] = useState("");
 
   // Busca as listas do usuário logado
   useEffect(() => {
@@ -85,10 +87,12 @@ const ListsScreen = () => {
     const user = auth().currentUser;
     try {
       const listsCollectionRef = collection(db, "lists");
+      const budgetValue = parseFloat(newListBudget.replace(",", ".")) || null;
       const newList = await addDoc(listsCollectionRef, {
         name: newListName.trim(),
         userId: user!.uid,
         createdAt: serverTimestamp(),
+        budget: budgetValue,
       });
 
       setActiveListId(newList.id);
@@ -173,6 +177,17 @@ const ListsScreen = () => {
             onChangeText={setNewListName}
           />
           <View style={{ height: 20 }} />
+
+          <Label text="Orçamento (Opcional)" />
+          <InputText
+            placeholder="Ex: 300,50"
+            value={newListBudget}
+            onChangeText={setNewListBudget}
+            keyboardType="decimal-pad"
+          />
+
+          <View style={{ height: 20 }} />
+
           <Button
             buttonText={
               isSaving ? <ActivityIndicator color={Colors.white} /> : "Salvar"

@@ -18,7 +18,8 @@ import firestore, {
   deleteDoc,
   where,
   FirebaseFirestoreTypes,
-  updateDoc, // Importe o 'where'
+  updateDoc,
+  getDoc, // Importe o 'where'
 } from "@react-native-firebase/firestore";
 
 import * as S from "./styles";
@@ -42,6 +43,12 @@ interface ProductInCart {
   total: number;
 }
 
+interface ActiveListData {
+  id: string;
+  name: string;
+  budget?: number; // Orçamento é opcional
+}
+
 const CartScreen = () => {
   const { activeListId } = useActiveList();
 
@@ -53,10 +60,7 @@ const CartScreen = () => {
   const [newQuantity, setNewQuantity] = useState("");
   const [newPrice, setNewPrice] = useState("");
   const [isUpdating, setIsUpdating] = useState(false);
-
-  useEffect(() => {
-    fetchProductsInCart();
-  }, [activeListId]);
+  const [activeList, setActiveList] = useState<ActiveListData | null>(null);
 
   useEffect(() => {
     if (editingItem) {
@@ -111,41 +115,73 @@ const CartScreen = () => {
     }
   };
 
-  const fetchProductsInCart = async () => {
+  useEffect(() => {
     if (!activeListId) {
       setProductsInCart([]);
       setTotalPrice(0);
+      setActiveList(null);
       setLoading(false);
       return;
     }
 
     setLoading(true);
+
+    // 1. Escuta as mudanças nos DADOS DA LISTA (como o nome ou orçamento)
+    const listRef = doc(db, "lists", activeListId);
+    const unsubList = onSnapshot(listRef, (docSnap) => {
+      if (docSnap.exists()) {
+        setActiveList({ id: docSnap.id, ...docSnap.data() } as ActiveListData);
+      } else {
+        setActiveList(null);
+      }
+    });
+
+    // 2. Escuta as mudanças nos PRODUTOS DENTRO DA LISTA
     const productsQuery = query(
       collection(db, "lists", activeListId, "products")
     );
+    const unsubProducts = onSnapshot(productsQuery, (snapshot) => {
+      if (!snapshot) return;
 
-    const unsubscribe = onSnapshot(
-      productsQuery,
-      (snapshot: FirebaseFirestoreTypes.QuerySnapshot) => {
-        if (!snapshot) {
-          return;
-        }
+      const data = snapshot.docs.map(
+        (doc: FirebaseFirestoreTypes.DocumentSnapshot) => ({
+          id: doc.id,
+          ...doc.data(),
+        })
+      ) as ProductInCart[];
+      const total = data.reduce((sum, item) => sum + (item.total || 0), 0);
 
-        const data = snapshot.docs.map(
-          (doc: FirebaseFirestoreTypes.DocumentSnapshot) =>
-            ({ id: doc.id, ...doc.data() } as ProductInCart)
-        );
+      setProductsInCart(data);
+      setTotalPrice(total);
+      setLoading(false);
+    });
 
-        const total = data.reduce((sum: number, item) => sum + item.total, 0);
+    // Função de limpeza: para os dois listeners quando a tela é desmontada
+    return () => {
+      unsubList();
+      unsubProducts();
+    };
+  }, [activeListId]); // Roda sempre que a lista ativa mudar
 
-        setProductsInCart(data);
-        setTotalPrice(total);
-        setLoading(false);
-      }
-    );
+  // ... (suas funções de handleDelete, handleUpdate, formatCurrency, etc.)
 
-    return () => unsubscribe(); // Limpa o listener
-  };
+  // --- LÓGICA DA BARRA DE ORÇAMENTO ---
+  // Calculamos as variáveis aqui, antes do return
+  let budgetProgress = 0;
+  let budgetBarColor: string = Colors.green1;
+  let budgetRemaining = 0;
+
+  if (activeList?.budget) {
+    const budget = activeList.budget;
+    budgetProgress = (totalPrice / budget) * 100;
+    budgetRemaining = budget - totalPrice;
+
+    if (budgetProgress >= 80) {
+      budgetBarColor = Colors.red1;
+    } else if (budgetProgress >= 50) {
+      budgetBarColor = Colors.yellow1;
+    }
+  }
 
   const handleDelete = (product: ProductInCart) => {
     Alert.alert(
@@ -214,6 +250,27 @@ const CartScreen = () => {
           <S.SummaryLabel>Total</S.SummaryLabel>
           <S.TotalValue>{formatCurrency(totalPrice)}</S.TotalValue>
         </S.SummaryRow>
+        {activeList?.budget && (
+          <S.BudgetContainer>
+            <S.BudgetLabelRow>
+              <S.BudgetLabel>Orçamento</S.BudgetLabel>
+              <S.BudgetRemaining>
+                {budgetRemaining >= 0
+                  ? `Restam ${formatCurrency(
+                      budgetRemaining
+                    )} (${budgetProgress.toFixed(1)}%)`
+                  : `Excedeu ${formatCurrency(Math.abs(budgetRemaining))}`}
+              </S.BudgetRemaining>
+            </S.BudgetLabelRow>
+
+            <S.ProgressBarBackground>
+              <S.ProgressBarFill
+                width={Math.min(budgetProgress, 100)}
+                color={budgetBarColor}
+              />
+            </S.ProgressBarBackground>
+          </S.BudgetContainer>
+        )}
       </S.SummaryContainer>
 
       {loading ? (
