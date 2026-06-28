@@ -4,7 +4,13 @@ import * as S from "./styles";
 import { View, Alert, ToastAndroid } from "react-native";
 
 import { getApp } from "@react-native-firebase/app";
-import firestore, { getFirestore, collection, doc, setDoc, serverTimestamp } from "@react-native-firebase/firestore";
+import firestore, {
+  getFirestore,
+  collection,
+  doc,
+  setDoc,
+  serverTimestamp,
+} from "@react-native-firebase/firestore";
 import auth from "@react-native-firebase/auth";
 
 import { makeRandomId, showToast } from "../../shared/functions";
@@ -21,6 +27,7 @@ interface Product {
   name: string;
   categoryName: string;
   imageUrl: string;
+  categoryId: string;
 }
 type CardProps = { product: Product };
 
@@ -32,11 +39,18 @@ const ProductActionCard = ({ product }: CardProps) => {
   const [price, setPrice] = useState("R$ 0,00");
 
   const handleAddToCart = async () => {
-    if (!price || parseFloat(price.replace("R$", "").replace(".", "").replace(",", ".")) <= 0) {
+    if (
+      !price ||
+      parseFloat(price.replace("R$", "").replace(".", "").replace(",", ".")) <=
+        0
+    ) {
       return Alert.alert("Atenção", "Por favor, informe um preço válido.");
     }
     if (!activeListId) {
-      return Alert.alert("Nenhuma Lista Ativa", "Por favor, selecione uma lista de compras primeiro.");
+      return Alert.alert(
+        "Nenhuma Lista Ativa",
+        "Por favor, selecione uma lista de compras primeiro.",
+      );
     }
 
     try {
@@ -52,11 +66,19 @@ const ProductActionCard = ({ product }: CardProps) => {
         productPrice: priceNumber,
         quantity: quantity,
         total: priceNumber * quantity,
+        categoryId: product.categoryId,
+        categoryName: product.categoryName,
         imageUrl: product.imageUrl,
         createdAt: serverTimestamp(),
       };
 
-      const listProductRef = doc(db, "lists", activeListId, "products", productDocumentId);
+      const listProductRef = doc(
+        db,
+        "lists",
+        activeListId,
+        "products",
+        productDocumentId,
+      );
 
       await setDoc(listProductRef, productData);
 
@@ -99,7 +121,7 @@ const ProductActionCard = ({ product }: CardProps) => {
   function convertToNumber(valueString: string): number {
     const cleanValue = valueString.replace(/[^\d,]/g, "").replace(",", ".");
     const numberValue = parseFloat(cleanValue);
-    return  numberValue;
+    return numberValue;
   }
 
   return (
@@ -138,7 +160,10 @@ const ProductActionCard = ({ product }: CardProps) => {
           <Icon name="plus" size={24} color={Colors.white} />
         </S.AddButton>
 
-        <S.EditButton onPress={() => router.push(`/edit-product/${product.id}`)} activeOpacity={0.7}>
+        <S.EditButton
+          onPress={() => router.push(`/edit-product/${product.id}`)}
+          activeOpacity={0.7}
+        >
           <Icon name="pencil" size={20} color={Colors.white} />
         </S.EditButton>
       </S.ActionButtonsContainer>
