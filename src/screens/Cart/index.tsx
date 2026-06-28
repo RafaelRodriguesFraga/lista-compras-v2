@@ -7,6 +7,7 @@ import {
   ToastAndroid,
 } from "react-native";
 import { useRouter } from "expo-router";
+import auth from "@react-native-firebase/auth";
 import { MaterialCommunityIcons as Icon } from "@expo/vector-icons";
 import { getApp } from "@react-native-firebase/app";
 import firestore, {
@@ -19,13 +20,15 @@ import firestore, {
   where,
   FirebaseFirestoreTypes,
   updateDoc,
-  getDoc, // Importe o 'where'
+  getDoc,
+  serverTimestamp,
+  setDoc, // Importe o 'where'
 } from "@react-native-firebase/firestore";
 
 import * as S from "./styles";
 import { Colors } from "../../shared/colors";
 import { useActiveList } from "../../contexts/ActiveListContext";
-import { showToast } from "../../shared/functions";
+import { normalizeName, showToast } from "../../shared/functions";
 import Modal from "../../components/Modal";
 import Label from "../../components/Label";
 import InputText from "../../components/InputText";
@@ -41,6 +44,10 @@ interface ProductInCart {
   quantity: number;
   productPrice: number;
   total: number;
+  categoryId: string;
+  categoryName: string;
+  availableQuantity?: number;
+  inUseQuantity?: number;
 }
 
 interface ActiveListData {
@@ -85,7 +92,7 @@ const CartScreen = () => {
     ) {
       return Alert.alert(
         "Atenção",
-        "Quantidade e preço devem ser valores válidos."
+        "Quantidade e preço devem ser valores válidos.",
       );
     }
 
@@ -96,7 +103,7 @@ const CartScreen = () => {
         "lists",
         activeListId,
         "products",
-        editingItem.id
+        editingItem.id,
       );
 
       await updateDoc(productRef, {
@@ -138,7 +145,7 @@ const CartScreen = () => {
 
     // 2. Escuta as mudanças nos PRODUTOS DENTRO DA LISTA
     const productsQuery = query(
-      collection(db, "lists", activeListId, "products")
+      collection(db, "lists", activeListId, "products"),
     );
     const unsubProducts = onSnapshot(productsQuery, (snapshot) => {
       if (!snapshot) return;
@@ -147,7 +154,7 @@ const CartScreen = () => {
         (doc: FirebaseFirestoreTypes.DocumentSnapshot) => ({
           id: doc.id,
           ...doc.data(),
-        })
+        }),
       ) as ProductInCart[];
       const total = data.reduce((sum, item) => sum + (item.total || 0), 0);
 
@@ -199,7 +206,7 @@ const CartScreen = () => {
                 "lists",
                 activeListId!,
                 "products",
-                product.id
+                product.id,
               );
               await deleteDoc(productRef);
               showToast("Item removido.", ToastAndroid.SHORT);
@@ -209,7 +216,7 @@ const CartScreen = () => {
             }
           },
         },
-      ]
+      ],
     );
   };
 
@@ -224,7 +231,7 @@ const CartScreen = () => {
         <S.ProductName>{item.name}</S.ProductName>
         <S.ProductDetails>
           {`${item.quantity} x ${formatCurrency(
-            item.productPrice
+            item.productPrice,
           )} = ${formatCurrency(item.total)}`}
         </S.ProductDetails>
       </S.ProductInfo>
@@ -238,6 +245,68 @@ const CartScreen = () => {
       </S.ActionButtons>
     </S.ProductItemContainer>
   );
+
+  const handleAddToPantry = async () => {
+    const user = auth().currentUser;
+
+    if (!user) {
+      showToast("Usuário não autenticado.", ToastAndroid.SHORT);
+      return;
+    }
+
+    if (!productsInCart.length) {
+      showToast(
+        "Não há produtos no carrinho para adicionar à despensa.",
+        ToastAndroid.SHORT,
+      );
+      return;
+    }
+
+    try {
+      for (const item of productsInCart) {
+        const items = {
+          name: item.name,
+          imageUrl: item.imageUrl,
+          categoryId: item.categoryId,
+          categoryName: item.categoryName,
+          availableQuantity: item.quantity,
+          inUseQuantity: item.inUseQuantity || 0,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        };
+
+        console.log("Itens a serem adicionados à despensa:", items);
+        const pantryId = normalizeName(item.name);
+
+        const pantryRef = doc(db, "pantry", user.uid, "items", pantryId);
+
+        const pantrySnap = await getDoc(pantryRef);
+        if (pantrySnap.exists()) {
+          const currentQuantity = pantrySnap.data()!.quantity || 0;
+
+          await updateDoc(pantryRef, {
+            availableQuantity: currentQuantity + item.availableQuantity,
+            updatedAt: serverTimestamp(),
+          });
+        } else {
+          await setDoc(pantryRef, {
+            name: item.name,
+            imageUrl: item.imageUrl,
+            categoryId: item.categoryId,
+            categoryName: item.categoryName,
+            availableQuantity: item.quantity,
+            inUseQuantity: item.inUseQuantity || 0,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          });
+        }
+      }
+      showToast("Itens adicionados à despensa!", ToastAndroid.SHORT);
+    } catch (error) {
+      console.error("Erro ao adicionar à despensa: ", error);
+      showToast("Erro ao adicionar à despensa.", ToastAndroid.SHORT);
+    }
+  };
 
   return (
     <S.ScreenContainer>
@@ -257,7 +326,7 @@ const CartScreen = () => {
               <S.BudgetRemaining>
                 {budgetRemaining >= 0
                   ? `Restam ${formatCurrency(
-                      budgetRemaining
+                      budgetRemaining,
                     )} (${budgetProgress.toFixed(1)}%)`
                   : `Excedeu ${formatCurrency(Math.abs(budgetRemaining))}`}
               </S.BudgetRemaining>
@@ -296,6 +365,16 @@ const CartScreen = () => {
           )}
         />
       )}
+
+      <View style={{ alignItems: "center", marginVertical: 15 }}>
+        <Button
+          buttonText="Adicionar à Despensa"
+          onPress={handleAddToPantry}
+          activeOpacity={0.7}
+          style={{ width: "50%", backgroundColor: "#0E7490" }}
+          textStyle={{ color: Colors.white, fontWeight: "bold", fontSize: 16 }}
+        />
+      </View>
 
       <Modal
         visible={!!editingItem}
