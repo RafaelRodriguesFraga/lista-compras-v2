@@ -17,10 +17,10 @@ const TabBar = ({ state, navigation }: BottomTabBarProps) => {
 
   useEffect(() => {
     const showSubscription = Keyboard.addListener("keyboardDidShow", () =>
-      setVisible(false)
+      setVisible(false),
     );
     const hideSubscription = Keyboard.addListener("keyboardDidHide", () =>
-      setVisible(true)
+      setVisible(true),
     );
 
     return () => {
@@ -38,7 +38,7 @@ const TabBar = ({ state, navigation }: BottomTabBarProps) => {
     { name: "lists", text: "Listas", icon: "list" },
     { name: "products", text: "Produtos", icon: "shopping-bag" },
     { name: "cart", text: "Carrinho", icon: "shopping-cart" },
-    { name: "reports", text: "Relatório", icon: "line-chart" },
+    { name: "pantry", text: "Despensa", icon: "home" },
     { name: "settings", text: "Configs", icon: "cog" },
   ];
 
